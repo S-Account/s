@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Player Wide</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:Arial,sans-serif;
+  color:white;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+body::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:url("1425256367.jpg") no-repeat center center/cover;
+  filter:blur(8px) brightness(0.5);
+  z-index:-1;
+}
+
+/* شاشة التحميل */
+#loading{
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,0.8);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:50;
+}
+#loading img{width:120px;border-radius:50%;margin-bottom:20px;}
+.spinner{border:5px solid rgba(255,255,255,0.2);border-top:5px solid #9b5cff;border-radius:50%;width:60px;height:60px;animation:spin 1s linear infinite;}
+@keyframes spin{100%{transform:rotate(360deg);}}
+
+/* زر الدخول */
+#enter-btn{margin-top:20px;padding:12px 25px;border:none;border-radius:8px;background:#9b5cff;color:white;font-size:16px;cursor:pointer;}
+
+/* محتوى */
+#content{opacity:0;text-align:center;transition:opacity .6s ease;z-index:5;}
+h1{font-size:2rem;background:linear-gradient(90deg,#ffffff,#9b5cff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.socials{margin-top:20px;display:flex;justify-content:center;gap:40px;flex-wrap:wrap;}
+.social-item{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:white;font-size:14px;transition: transform 0.3s;}
+.social-item img{width:50px;height:50px;border-radius:10px;margin-bottom:5px;transition: transform 0.3s;}
+.social-item:hover img{transform: scale(1.2);}
+
+/* مشغل الموسيقى */
+#music-player{
+  position: fixed;
+  bottom: 5%;
+  left:50%;
+  transform:translateX(-50%);
+  background: rgba(0,0,0,0.35);
+  padding:15px 20px;
+  border-radius:15px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  width:400px; 
+  backdrop-filter: blur(6px);
+  z-index:20;
+}
+.controls{display:flex;align-items:center;gap:12px;width:100%;justify-content:center;margin-bottom:10px;}
+#music-player button{border:none;background:none;color:white;font-size:20px;cursor:pointer;transition:transform .15s;}
+#music-player button:hover{transform:scale(1.12);}
+#timer{font-weight:bold;font-size:16px;user-select:none;margin-left:5px;margin-right:5px;}
+
+#progress-container{
+  width:100%;
+  height:10px;
+  background: rgba(255,255,255,0.2);
+  border-radius:6px;
+  cursor:pointer;
+  position:relative;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+}
+#progress-bar{
+  position:absolute;
+  top:0;left:0;
+  height:100%;
+  width:0%;
+  background:#fff;
+  border-radius:6px;
+}
+
+#volume-container{
+  width:100%;
+  height:10px;
+  background: rgba(255,255,255,0.2);
+  border-radius:4px;
+  cursor:pointer;
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+#volume-bar{position:absolute;top:0;left:0;;height:100%;width:50%;background:#fff;border-radius:4px;}
+.volume-label{
+ font-size:14px;
+  color:#9b5cff(0, 0, 0);
+  margin-left:200px;
+  user-select:none;
+}
+
+.fade-out{opacity:0 !important;visibility:hidden !important;pointer-events:none;}
+.show{opacity:1 !important;}
+</style>
+</head>
+<body>
+
+<!-- شاشة التحميل -->
+<div id="loading">
+  <img src="1425256367.jpg" alt="Logo">
+  <div class="spinner" aria-hidden="true"></div>
+  <button id="enter-btn">الدخول على الحسابات</button>
+</div>
+
+<!-- المحتوى -->
+<div id="content">
+  <h1>Welcome ✨</h1>
+  <p>My accounts</p>
+  <div class="socials">
+    <a href="https://www.tiktok.com/@98r.ssa" class="social-item" target="_blank">
+      <img src="1.png" alt="TikTok"><span>TikTok</span>
+    </a>
+    <a href="https://www.instagram.com/i9gar" class="social-item" target="_blank">
+      <img src="2.png" alt="Instagram"><span>Instagram</span>
+    </a>
+    <a href="https://www.snapchat.com/add/i96sy" class="social-item" target="_blank">
+      <img src="3.png" alt="Snapchat"><span>Snapchat</span>
+    </a>
+    <a href="https://discordapp.com/users/993590855220867212" class="social-item" target="_blank">
+      <img src="4.png" alt="Discord"><span>Discord</span>
+    </a>
+  </div>
+</div>
+
+<!-- مشغل الموسيقى -->
+<div id="music-player" style="display:none;">
+  <div class="controls">
+    <span>🎵</span>
+    <button id="prev-btn" title="السابق">&#9664;&#9664;</button>
+    <button id="play-btn" title="تشغيل">&#9654;</button>
+    <button id="next-btn" title="التالي">&#9654;&#9654;</button>
+    <span id="timer">0:00</span>
+    <button id="mute-btn" title="كتم">🔊</button>
+  </div>
+  <div id="progress-container" aria-label="شريط التقدم" role="slider" tabindex="0">
+    <div id="progress-bar"></div>
+  </div>
+  <div id="volume-container">
+    <div class="volume-label">Sound</div>
+    <div id="volume-bar"></div>
+  </div>
+</div>
+
+<script>
+const playlist = ["1.mp3","2.mp3","3.mp3"];
+let currentSong = 0;
+const audio = new Audio(playlist[currentSong]);
+audio.volume = 0.5;
+audio.muted = false;
+
+const loadingEl = document.getElementById("loading");
+const enterBtn = document.getElementById("enter-btn");
+const contentEl = document.getElementById("content");
+const musicPlayer = document.getElementById("music-player");
+const playBtn = document.getElementById("play-btn");
+const prevBtn = document.getElementById("prev-btn");
+const nextBtn = document.getElementById("next-btn");
+const muteBtn = document.getElementById("mute-btn");
+const progressContainer = document.getElementById("progress-container");
+const progressBar = document.getElementById("progress-bar");
+const timer = document.getElementById("timer");
+const volumeContainer = document.getElementById("volume-container");
+const volumeBar = document.getElementById("volume-bar");
+
+// تشغيل الأغنية
+function safePlay() { enterBtn.disabled=true; audio.play().catch(err=>console.warn(err)).finally(()=>enterBtn.disabled=false);}
+enterBtn.addEventListener("click",()=>{
+  loadingEl.classList.add("fade-out");
+  setTimeout(()=>{loadingEl.style.display="none";contentEl.classList.add("show");musicPlayer.style.display="flex";},300);
+  safePlay(); playBtn.innerHTML="⏸";
+});
+
+// التحكم في التشغيل
+playBtn.addEventListener("click",()=>{if(audio.paused){audio.play().catch(e=>console.warn(e));playBtn.innerHTML="⏸";}else{audio.pause();playBtn.innerHTML="▶";}});
+nextBtn.addEventListener("click",()=>{currentSong=(currentSong+1)%playlist.length;audio.src=playlist[currentSong];audio.play().catch(e=>console.warn(e));playBtn.innerHTML="⏸";});
+prevBtn.addEventListener("click",()=>{currentSong=(currentSong-1+playlist.length)%playlist.length;audio.src=playlist[currentSong];audio.play().catch(e=>console.warn(e));playBtn.innerHTML="⏸";});
+
+// الكتم
+let isMuted=false;
+muteBtn.addEventListener("click",()=>{isMuted=!isMuted;audio.muted=isMuted;muteBtn.textContent=isMuted?"🔇":"🔊";});
+
+// شريط التقدم
+function updateProgress(){if(!audio.duration||isNaN(audio.duration))return;progressBar.style.width=(audio.currentTime/audio.duration*100)+"%";}
+audio.addEventListener("timeupdate",updateProgress);
+
+// السحب والضغط للتقديم
+function seekAudio(e){
+  if(!audio.duration) return;
+  const rect=progressContainer.getBoundingClientRect();
+  const percent=(e.clientX-rect.left)/rect.width;
+  audio.currentTime = Math.min(Math.max(percent,0),1) * audio.duration;
+  updateProgress();
+}
+progressContainer.addEventListener("click",seekAudio);
+progressContainer.addEventListener("mousedown",e=>{
+  const move = (eMove)=>{
+    seekAudio(eMove);
+  }
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup",()=>window.removeEventListener("mousemove",move),{once:true});
+});
+
+// شريط الصوت
+function setVolume(e){
+  const rect=volumeContainer.getBoundingClientRect();
+  const percent=(e.clientX-rect.left)/rect.width;
+  audio.volume = Math.min(Math.max(percent,0),1);
+  volumeBar.style.width=(audio.volume*100)+"%";
+}
+volumeContainer.addEventListener("click",setVolume);
+volumeContainer.addEventListener("mousedown",e=>{
+  const move = (eMove)=>{setVolume(eMove);}
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup",()=>window.removeEventListener("mousemove",move),{once:true});
+});
+volumeBar.style.width=(audio.volume*100)+"%";
+
+// العداد
+function updateTimer(){
+  if(!audio.duration||isNaN(audio.duration)){timer.textContent="0:00";return;}
+  const remaining=Math.max(0,Math.floor(audio.duration-audio.currentTime));
+  const minutes=Math.floor(remaining/60);
+  const seconds=remaining%60;
+  timer.textContent=`${minutes}:${seconds.toString().padStart(2,"0")}`;
+}
+setInterval(updateTimer,500);
+audio.addEventListener("loadedmetadata",updateTimer);
+
+// الانتقال التلقائي للأغنية التالية
+audio.addEventListener("ended",()=>{currentSong=(currentSong+1)%playlist.length;audio.src=playlist[currentSong];audio.play().catch(e=>console.warn(e));playBtn.innerHTML="⏸";});
+</script>
+</body>
+</html>
